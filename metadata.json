@@ -1,0 +1,6 @@
+{
+  "name": "Dashboard Performance SDR x Closer",
+  "description": "Painel executivo de análise de vendas, receitas e eficiência de parcerias operacionais entre SDRs e Closers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
