@@ -169,12 +169,7 @@ async function startServer() {
           continue; // empty row
         }
 
-        // Apply strict filter: UPPER(TRIM(tipo_reserva)) = "RESERVA NORMAL"
         const upperType = rawTypeStr.toUpperCase().trim();
-        if (upperType !== "RESERVA NORMAL") {
-          ignoredReasonCounts[upperType] = (ignoredReasonCounts[upperType] || 0) + 1;
-          continue;
-        }
 
         const parsedDt = parseDate(rawDateStr);
         if (!parsedDt) {
@@ -197,6 +192,7 @@ async function startServer() {
           month: parsedDt.month,
           monthYear: parsedDt.monthYear,
           value: parsedVal,
+          tipoReserva: upperType || "NÃO INFORMADO"
         });
       }
 

@@ -82,12 +82,14 @@ export function computeDashboard(rows: RecordRow[], filters: FilterState) {
 
   // Calculate stats helper
   const calcStats = (dataset: RecordRow[]) => {
-    const totalReservas = dataset.length;
+    // Quantitativo considera apenas RESERVA NORMAL
+    const totalReservas = dataset.filter(r => r.tipoReserva === "RESERVA NORMAL").length;
     const totalReceita = dataset.reduce((acc, r) => acc + r.value, 0);
     const ticketMedio = totalReservas > 0 ? totalReceita / totalReservas : 0;
     
-    const sdrs = new Set(dataset.map(r => r.sdr));
-    const closers = new Set(dataset.map(r => r.closer));
+    // SDRs ativos e Closers ativos que tenham pelo menos 1 RESERVA NORMAL no período
+    const sdrs = new Set(dataset.filter(r => r.tipoReserva === "RESERVA NORMAL").map(r => r.sdr));
+    const closers = new Set(dataset.filter(r => r.tipoReserva === "RESERVA NORMAL").map(r => r.closer));
     
     return {
       totalReservas,
@@ -111,7 +113,9 @@ export function computeDashboard(rows: RecordRow[], filters: FilterState) {
   const monthGroups: Record<string, { count: number, value: number }> = {};
   filteredRows.forEach(r => {
     monthGroups[r.monthYear] = monthGroups[r.monthYear] || { count: 0, value: 0 };
-    monthGroups[r.monthYear].count++;
+    if (r.tipoReserva === "RESERVA NORMAL") {
+      monthGroups[r.monthYear].count++;
+    }
     monthGroups[r.monthYear].value += r.value;
   });
 
@@ -176,7 +180,7 @@ export function computeDashboard(rows: RecordRow[], filters: FilterState) {
   const uniqueMonthsInSelection = Array.from(new Set(filteredRows.map(r => r.monthYear)));
   const monthlySeries: MonthlySeries[] = uniqueMonthsInSelection.map(mYear => {
     const mRows = filteredRows.filter(r => r.monthYear === mYear);
-    const count = mRows.length;
+    const count = mRows.filter(r => r.tipoReserva === "RESERVA NORMAL").length;
     const rev = mRows.reduce((sum, r) => sum + r.value, 0);
     return {
       monthYear: formatMonthYear(mYear),
@@ -191,7 +195,9 @@ export function computeDashboard(rows: RecordRow[], filters: FilterState) {
   const sdrAggregates: Record<string, { count: number, value: number }> = {};
   filteredRows.forEach(r => {
     sdrAggregates[r.sdr] = sdrAggregates[r.sdr] || { count: 0, value: 0 };
-    sdrAggregates[r.sdr].count++;
+    if (r.tipoReserva === "RESERVA NORMAL") {
+      sdrAggregates[r.sdr].count++;
+    }
     sdrAggregates[r.sdr].value += r.value;
   });
   
@@ -207,7 +213,9 @@ export function computeDashboard(rows: RecordRow[], filters: FilterState) {
   const closerAggregates: Record<string, { count: number, value: number }> = {};
   filteredRows.forEach(r => {
     closerAggregates[r.closer] = closerAggregates[r.closer] || { count: 0, value: 0 };
-    closerAggregates[r.closer].count++;
+    if (r.tipoReserva === "RESERVA NORMAL") {
+      closerAggregates[r.closer].count++;
+    }
     closerAggregates[r.closer].value += r.value;
   });
 
@@ -224,7 +232,9 @@ export function computeDashboard(rows: RecordRow[], filters: FilterState) {
   filteredRows.forEach(r => {
     const key = `${r.sdr}|||${r.closer}`;
     partnershipAggregates[key] = partnershipAggregates[key] || { count: 0, value: 0 };
-    partnershipAggregates[key].count++;
+    if (r.tipoReserva === "RESERVA NORMAL") {
+      partnershipAggregates[key].count++;
+    }
     partnershipAggregates[key].value += r.value;
   });
 
@@ -251,17 +261,21 @@ export function computeDashboard(rows: RecordRow[], filters: FilterState) {
   // But we also need the exact counts for cell values
   const heatmapCells: Record<string, number> = {};
   filteredRows.forEach(r => {
-    const key = `${r.sdr}|||${r.closer}`;
-    heatmapCells[key] = (heatmapCells[key] || 0) + 1;
+    if (r.tipoReserva === "RESERVA NORMAL") {
+      const key = `${r.sdr}|||${r.closer}`;
+      heatmapCells[key] = (heatmapCells[key] || 0) + 1;
+    }
   });
 
   // Calculate totals for columns and rows in the grid
   const heatmapRowTotals: Record<string, number> = {};
   const heatmapColTotals: Record<string, number> = {};
   filteredRows.forEach(r => {
-    if (topActiveSdrsForGrid.includes(r.sdr) && topActiveClosersForGrid.includes(r.closer)) {
-      heatmapRowTotals[r.sdr] = (heatmapRowTotals[r.sdr] || 0) + 1;
-      heatmapColTotals[r.closer] = (heatmapColTotals[r.closer] || 0) + 1;
+    if (r.tipoReserva === "RESERVA NORMAL") {
+      if (topActiveSdrsForGrid.includes(r.sdr) && topActiveClosersForGrid.includes(r.closer)) {
+        heatmapRowTotals[r.sdr] = (heatmapRowTotals[r.sdr] || 0) + 1;
+        heatmapColTotals[r.closer] = (heatmapColTotals[r.closer] || 0) + 1;
+      }
     }
   });
 

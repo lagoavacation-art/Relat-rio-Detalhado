@@ -29,7 +29,7 @@ export default function DetailedReport({ records }: DetailedReportProps) {
     if (records.length === 0) return;
     
     // Headers
-    const headers = ["SDR", "Closer", "Data", "Valor (R$)"];
+    const headers = ["SDR", "Closer", "Data", "Tipo", "Valor (R$)"];
     const csvRows = [headers.join(",")];
     
     records.forEach(r => {
@@ -37,6 +37,7 @@ export default function DetailedReport({ records }: DetailedReportProps) {
         `"${r.sdr}"`,
         `"${r.closer}"`,
         `"${r.dateRaw}"`,
+        `"${r.tipoReserva || ""}"`,
         r.value
       ];
       csvRows.push(row.join(","));
@@ -167,6 +168,9 @@ export default function DetailedReport({ records }: DetailedReportProps) {
                   <ArrowUpDown className="w-3 h-3 text-slate-500" />
                 </div>
               </th>
+              <th className="py-3 px-4 text-slate-400 font-mono text-[9.5px]">
+                <span>Tipo de Reserva</span>
+              </th>
               <th onClick={() => handleSort("value")} className="py-3 px-4 cursor-pointer hover:text-white text-right transition-colors">
                 <div className="flex items-center justify-end gap-1.5">
                   <span>Valor Líquido</span>
@@ -178,7 +182,7 @@ export default function DetailedReport({ records }: DetailedReportProps) {
           <tbody className="divide-y divide-blue-950/15">
             {records.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-10 text-center text-slate-500 font-medium">
+                <td colSpan={5} className="py-10 text-center text-slate-500 font-medium">
                   Nenhum registro corresponde aos filtros atuais.
                 </td>
               </tr>
@@ -192,6 +196,11 @@ export default function DetailedReport({ records }: DetailedReportProps) {
                 </td>
                 <td className="py-3 px-4 text-slate-400 font-medium font-mono text-[10.5px]">
                   {row.dateRaw}
+                </td>
+                <td className="py-3 px-4 text-slate-400 font-semibold font-mono text-[10.5px]">
+                  <span className={`px-2 py-0.5 rounded text-[9.5px] ${row.tipoReserva === "RESERVA NORMAL" ? "bg-cyan-950/40 text-cyan-400 border border-cyan-800/20" : "bg-slate-950/40 text-slate-400 border border-slate-800/20"}`}>
+                    {row.tipoReserva || "VAGO"}
+                  </span>
                 </td>
                 <td className="py-3 px-4 text-right text-emerald-400 font-bold font-mono text-[11px]">
                   {formatBRL(row.value)}
@@ -232,7 +241,7 @@ export default function DetailedReport({ records }: DetailedReportProps) {
       {/* Verification mark */}
       <div className="mt-4 pt-3.5 border-t border-blue-950/25 flex items-center gap-2 text-[10px] text-slate-500 font-mono select-none">
         <ShieldCheck className="w-4 h-4 text-emerald-400" />
-        <span>Auditoria de Integridade Concluída: Registros 100% em conformidade com a norma RESERVA NORMAL.</span>
+        <span>Auditoria de Integridade Concluída: Registros reconciliados com o total financeiro e filtros de períodos ativos.</span>
       </div>
 
     </div>

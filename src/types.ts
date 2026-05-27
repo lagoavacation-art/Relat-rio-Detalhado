@@ -7,6 +7,7 @@ export interface RecordRow {
   month: number;
   monthYear: string; // "MM/YYYY"
   value: number;
+  tipoReserva: string;
 }
 
 export interface FilterState {
